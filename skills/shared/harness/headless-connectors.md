@@ -149,6 +149,10 @@ To confirm a mismatch rather than an outage:
 - **Some tools are granted interactively but not headless.** Microsoft 365 email
   search is one; it exists but is not permission-granted in scheduled runs. Flag the
   check as un-runnable rather than treating its absence as a negative result.
+- **The claude.ai GitLab connector (`mcp__claude_ai_GitLab__*`) is not on the
+  fw-quest sweep allowlist** (`run_quest_sweep.sh`); `get_merge_request` was denied
+  with a permission error on 2026-11-16. `glab api` is the working route for MR
+  state in headless runs.
 
 ---
 

@@ -4,7 +4,6 @@ description: All Jira operations — reading issues without blowing context, pos
 
 MANDATORY TRIGGERS: Jira, ticket, GEAR, story, bug, sprint, epic, create ticket, open ticket, file a bug, raise a bug, log work, add comment, end of session, post to Jira, update ticket, link ticket, read ticket, fetch ticket, pull issue
 version: 1.0.0
-disable-model-invocation: true
 ---
 
 # Jira Skill
@@ -25,12 +24,12 @@ names keep changing. Every rename, with the date and the calls confirmed live at
 point, is logged in `~/.claude/skills/shared/tools/atlassian/mcp-name-history.md`. Read its
 top entry when a name below fails.
 
-Current as of 2026-11-04: **`mcp__plugin_atlassian_atlassian__`** (the Atlassian plugin).
+Current as of 2026-12-04: **`mcp__claude_ai_Atlassian_MCP__`** (the claude.ai connector).
 
 | Prefix | Status |
 | --- | --- |
-| `mcp__plugin_atlassian_atlassian__` | **live since 2026-11-04** |
-| `mcp__claude_ai_Atlassian_MCP__` | claude.ai connector from ~2026-09-28, confirmed live 2026-11-02 |
+| `mcp__claude_ai_Atlassian_MCP__` | **live 2026-12-04**; also ~2026-09-28 to 2026-11-02 |
+| `mcp__plugin_atlassian_atlassian__` | live 2026-11-04; on 2026-12-04 only `authenticate` and `complete_authentication` |
 | `mcp__claude_ai_Atlassian_Rovo__` | 2026-08-17 rename, absent 2026-11-04 |
 | `mcp__claude_ai_Atlassian__` | until 2026-08-14, absent 2026-11-04 |
 | `mcp__plugin_engineering_atlassian__` | **trap**: engineering plugin, auth tools only. Never use |
@@ -138,7 +137,8 @@ before setting any field; do not work from memory of the ids.
 
 Three things that used to be wrong here and are now settled:
 Acceptance Criteria **is** a real field — `customfield_11394`, textarea, on Story and Task
-(live createmeta, 2026-08-13). There is **no Billable field** on GEAR; billable-ness rides on
+(live createmeta, 2026-08-13). It stores **ADF**: pass an ADF doc, never a plain string, and
+`contentFormat` won't convert it (live 2026-12-04; shape in `gear-board-fields.md`). There is **no Billable field** on GEAR; billable-ness rides on
 the `Hourly`/`Fixed`/`SOW` labels. Sprint takes a **plain int**, not `{"id": ...}` — the dict
 form 400s (live 2026-08-14).
 

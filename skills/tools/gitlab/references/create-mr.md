@@ -22,6 +22,7 @@ uv run pre-commit run --all-files
 ```
 
 If the project does not use `uv`, fall back to:
+
 ```bash
 .venv/bin/pre-commit run --all-files
 ```
@@ -29,6 +30,7 @@ If the project does not use `uv`, fall back to:
 **If pre-commit passes:** continue to Phase 2.
 
 **If pre-commit fails:**
+
 - Show the full output to the user.
 - Ask: *"Pre-commit has failures. Do you want to continue anyway?"*
 - **Do not proceed to Phase 2 without an explicit "yes" from the user.**
@@ -39,21 +41,25 @@ If the project does not use `uv`, fall back to:
 ## Phase 2 — Stage and Commit
 
 Show current status for review:
+
 ```bash
 git status --short
 ```
 
 Stage tracked modified files:
+
 ```bash
 git add -u
 ```
 
 For any untracked files shown in the status output, stage them explicitly by name (do not use `git add -A` or `git add .`):
+
 ```bash
 git add path/to/specific/file
 ```
 
 Generate a commit message from the diff:
+
 ```bash
 git diff --cached --stat
 git log --oneline -10
@@ -67,6 +73,7 @@ Present the proposed commit message to the user:
 > *Would you like to use this, or modify it?"*
 
 Wait for confirmation or an edited message before committing. Then commit:
+
 ```bash
 git commit -m "<confirmed message>"
 ```
@@ -76,6 +83,7 @@ git commit -m "<confirmed message>"
 ## Phase 3 — Push
 
 Push the current branch to origin:
+
 ```bash
 git push origin HEAD
 ```
@@ -87,6 +95,7 @@ If the branch has no upstream yet, this will set it automatically. If push fails
 ## Phase 4 — Confirm Target Branch
 
 Detect the likely default branch:
+
 ```bash
 git remote show origin | grep "HEAD branch"
 ```
@@ -117,15 +126,21 @@ motivation that isn't in the diff or conversation.
 
 Generate a title from the most recent commit message or a short summary of the changes.
 
-Create the MR as a draft targeting the confirmed branch:
+Create the MR as a draft targeting the confirmed branch, assigned to the user:
+
 ```bash
 glab mr create \
   --title "<title>" \
   --description "<description>" \
   --target-branch <target> \
+  --assignee "$(glab api user | jq -r .username)" \
   --draft \
   --no-editor
 ```
+
+Always assign the MR to the user. Do not ask, and do not skip it. `glab api user` returns the
+authenticated GitLab user, which is the user. If the MR is created any other way (GitLab MCP,
+API), set the assignee to that same user there too.
 
 The `--no-editor` flag skips the interactive editor prompt. If `glab` prompts for the source branch, add `--source-branch $(git branch --show-current)`.
 

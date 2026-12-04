@@ -46,6 +46,13 @@ summary or the verdict. Do not sweep docs, tests, or modules the diff did not to
 
 Every rule in those files is a review check.
 
+## Before calling code pointless
+
+Before reporting code as dead, redundant, wasted work, or safe to delete, find out why it
+exists: read its comments and docstrings, the tests that pin it, and `git log -S` / `git blame`
+on it. If any of those states a purpose, the finding must answer that purpose or be dropped.
+Quote the purpose you found, or say you found none.
+
 ## Systemic issues
 
 After 2-3 instances of the same problem, stop listing them one by one. Report it once with every

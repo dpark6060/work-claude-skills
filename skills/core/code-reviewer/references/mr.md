@@ -26,7 +26,7 @@ Functionality and design are what block a merge; clarity issues warrant requeste
 tests, docs, and style are clean-up that can follow.
 
 | Category | Question | Severity range |
-|---|---|---|
+| --- | --- | --- |
 | 1. Functionality | Does it work? | Critical, Major |
 | 2. Design | Is this the right approach? | Critical, Major |
 | 3. Clarity | Can someone maintain this? | Major, Minor |
@@ -49,6 +49,8 @@ Beyond the rules in the standards, check for what they cannot express:
 - A duplicated block, or a line whose indentation disagrees with its neighbours (the signature of
   an edit made without reading the function)
 - Unrendered template placeholders (`{{gear_package}}`)
+- A hunk you could delete and the change would still do what it set out to do. That is scope
+  creep: ask for it to be removed or split into its own change.
 
 **Tests** are reviewed for correctness only: they exercise the change, fail when it breaks,
 survive an internal refactor, and follow unit-tests.md. Never ask for more coverage.
@@ -66,7 +68,7 @@ survive an internal refactor, and follow unit-tests.md. Never ask for more cover
 
 ## Output
 
-```
+```text
 ## Code Review: [file or feature name]
 
 ### [Category]: [short title]
@@ -91,6 +93,7 @@ survive an internal refactor, and follow unit-tests.md. Never ask for more cover
 ```
 
 **Severity guide:**
+
 - **Critical** — Correctness bug, or a structural violation that needs a rewrite rather than a tweak.
 - **Major** — Real problem that will cause pain (testing difficulty, maintenance burden, likely bug vector) but doesn't require full rewrite.
 - **Minor** — Readability, test or documentation issue. Correct it, but it doesn't block anything.

@@ -57,6 +57,21 @@ has a variation point, wraps a boundary, or has a fixed skeleton with swappable 
 pattern for a variation the requirements don't name, and don't invent a homegrown pattern where
 a standard one fits.
 
+### Count what the reader has to hold
+
+Simpler means fewer things a reader must hold in their head to follow the code: names, flags,
+branches, types, files to open, and the order things happen in. Count them before and after any
+extraction or restructure. If the count did not drop, the change only moved the complexity and
+added one more place to look; don't make it. When there is a choice, take the change that removes
+a piece (delete the flag, merge the duplicate branch, drop the wrapper) over the one that relocates
+it.
+
+Worked example: `export(files, dry_run, overwrite, skip_existing)` got "cleaned up" by moving the
+per-file body into `_export_one(file, dry_run, overwrite, skip_existing)`. The reader still tracks
+three flags, the `overwrite=True, skip_existing=True` combination nobody defined, and now a second
+function. Replacing the two conflict flags with `on_conflict: Literal["overwrite", "skip",
+"error"]` removed a flag and the undefined combination. That is the change that made it simpler.
+
 ### Record what happened, not what didn't
 
 Accumulate the results of work that actually ran. Do not construct placeholder objects for work
@@ -139,6 +154,21 @@ elif not project:
 if not project:
     project = _get_project(dataset_id, path)  # args, then env, then raise
 ```
+
+### Parameters that share a lifetime travel together
+
+More than five parameters means the signature mixes lifetimes. Values that are constant across
+the caller's loop become one frozen dataclass built before the loop. Values that one upstream step
+produces together become the dataclass that step returns. A parameter that is only forwarded
+means the callee's constant part should be computed once and passed down. Only bundle what
+already belongs together in the design, and never raise `max-args`. An entry point with one
+call site takes `# noqa: PLR0913` with a reason.
+
+### An option no caller passes is deleted
+
+Every default parameter, override, and config knob multiplies the states a function can be in.
+Add one only when a current caller passes a non-default value. If no caller does, delete the
+parameter and hardcode the default.
 
 ### State has one owner, one type, and one way in
 
@@ -287,6 +317,28 @@ if not is_valid(data):
 return process(data)
 ```
 
+### Attribute chains (Law of Demeter)
+
+Never chain more than two dots off one name. The name is a local, a parameter, or `self.<attr>`
+(a field of `self` counts as the start, so `self._session.headers.update` is two dots). Module
+prefixes don't count (`os.environ.get` is fine). The strict law allows one dot; two allows one
+reach into a plain record and no further.
+
+When a caller needs a value three levels down, the owner of the chain exposes it with a property
+or method. A local variable that only splits the chain (`item = block.item`) is not a fix.
+
+```python
+# BAD: the caller knows how four records nest
+log.warning("Blocked %s", block.item.exported.source.fw_file_id)
+
+# GOOD: each record exposes what its users need
+@property
+def source(self) -> IndexedFile:
+    return self.exported.source
+
+log.warning("Blocked %s", block.source.fw_file_id)
+```
+
 ### One task per method
 
 Each method has ONE task, aside from orchestration methods that only call other methods. If you
@@ -296,8 +348,10 @@ can describe a method's purpose with "AND" or "THEN", split it:
 - BAD: "load from source THEN transform it" → split into `_load_from_source()` and `_transform()`
 - GOOD: "process zip dicom" can orchestrate calling helpers
 
-Private helper methods (prefixed with `_`) are encouraged for breaking up logic. Public methods
-are high-level orchestrators, not implementation details.
+Split along tasks, not along lines. A helper must be used when it would remove real
+duplication, name a domain concept, or make its caller read more clearly. Otherwise keep the
+logic inline: a 20-line function that reads top to bottom beats five 4-line helpers the reader
+has to jump between. Public methods are high-level orchestrators, not implementation details.
 
 ### Hygiene
 
@@ -439,6 +493,12 @@ exist: near-identical names usually mark a split that should not have happened.
 `indexing_enabled` drew the question "what is this, and when is it false?". The answer was "the user
 turned completeness checking off" — so the name was `check_completeness`. When explaining a name
 takes a sentence, that sentence contains the better name.
+
+### A misleading name is worse than a vague one
+
+`data` makes the reader go look. `validated_rows` holding rows that were never validated makes
+them trust it and skip the check. When a value's meaning changes (filtered, converted, partial),
+its name changes with it. A name that says something false is a bug, not a style issue.
 
 ### Read the condition out loud
 

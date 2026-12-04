@@ -34,7 +34,8 @@ and phase sequencing. Everything else is dispatched.
 | 6 | Push and open a draft MR | `Skill(gitlab)` | End-of-session MR workflow; `origin` only |
 | 6 | Watch a failing pipeline | `Skill(pipeline-babysitter)` | Only if the user asks — not part of the default run |
 | 7 | Comment on the story | `Skill(jira)` | → `~/.claude/skills/jira/references/post-comment.md` |
-| 7 | Log the time | `Skill(clockify)` | **unattended** mode → `~/.claude/skills/clockify/references/ai-work-estimation.md` |
+| 7 | Size the time entry | `Skill(work-estimate)` | The story's depth tier and the minutes its `pm` dispatch ran |
+| 7 | Log the time | `Skill(clockify)` | **unattended** mode, with the duration from `work-estimate` |
 
 ## Gear-domain skills available to `pm` dispatches
 

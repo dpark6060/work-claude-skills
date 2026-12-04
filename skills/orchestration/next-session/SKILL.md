@@ -23,6 +23,7 @@ You own sequencing only. Ticket mechanics belong to `Skill(jira)`, MR and push m
 
 ```text
 Phase A
+- [ ] 0. Design doc       no docs/design.md → wrong repo; stop, do nothing else
 - [ ] 1. Tracking block   CLAUDE.md → epic, customer, labels, integration branch (ask if missing)
 - [ ] 2. Sync             fetch, checkout integration branch, pull (merge); dirty tree → stop
 - [ ] 3. NEXT row         docs/design.md Build plan → exactly one NEXT; fix stale MR cells
@@ -38,6 +39,12 @@ Phase B (on explicit approval)
 ```
 
 ## Phase A
+
+### 0. Design doc
+
+Check for `docs/design.md` before anything else. If it does not exist, this is not a
+session-built repo: tell the user and stop. Do not ask for tracking lines, sync, run tests, or
+offer to detail a session from a description.
 
 ### 1. Tracking block
 
@@ -65,7 +72,7 @@ merged (`glab mr list --source-branch <name>`), otherwise leave it.
 ### 3. NEXT row
 
 `docs/design.md` has a `Build plan` table with a `Status` column. Exactly one row is `NEXT`.
-None, or more than one, or no `docs/design.md`: stop and ask which session is next.
+None, or more than one: stop and ask which session is next.
 
 Any earlier row whose status reads `DONE (MR TBD)`, or a session-log row with `TBD` in the
 MR column: find the merged MR with `glab mr list --merged --source-branch <branch>` and

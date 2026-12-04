@@ -88,15 +88,15 @@ never pushed, and no time is logged for a repo that did not produce an MR.
 Both rubrics live in
 [references/depth-and-estimate.md](references/depth-and-estimate.md) — load it before the
 gate. They are coupled on purpose: the estimate anchors to the depth tier so the two cannot
-drift apart.
+drift apart. The logged time for a tier comes from `Skill(work-estimate)`.
 
 Depth is judged on **the complexity of the edit, never the number of files touched.**
 
-| Tier | Definition | Logged time |
-|---|---|---|
-| trivial | No-logic edit (swap a field path, constant, variable), or a tightly scoped addition: 1–2 methods, 1–2 checks, 1–2 outcomes | 30 min |
-| standard | Normal feature request: a new config option threaded through several methods, plus a real logic section | 1.5–2h |
-| design | Rework of core functionality, or a large new logic/processing section | estimated per case |
+| Tier | Definition |
+| --- | --- |
+| trivial | No-logic edit (swap a field path, constant, variable), or a tightly scoped addition: 1–2 methods, 1–2 checks, 1–2 outcomes |
+| standard | Normal feature request: a new config option threaded through several methods, plus a real logic section |
+| design | Rework of core functionality, or a large new logic/processing section |
 
 ## The gear index
 

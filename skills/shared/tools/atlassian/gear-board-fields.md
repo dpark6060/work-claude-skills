@@ -1,9 +1,9 @@
 ---
 type: Reference
 title: "GEAR Board Fields"
-description: The GEAR (Scientific Solutions) board's project id, issue-type ids, priority ids, and custom field ids — including the live-verified Acceptance Criteria field and the confirmed absence of a Billable field — plus additional_fields shapes, JQL forms, and team-managed parent mechanics.
+description: The GEAR (Scientific Solutions) board's project id, issue-type ids, priority ids, and custom field ids — including the live-verified Acceptance Criteria field (ADF on write) and the confirmed absence of a Billable field — plus additional_fields shapes, JQL forms, and team-managed parent mechanics.
 tags: [jira, gear, fields, customfield, issue-types, sprint, shared]
-timestamp: 2026-08-13T00:00:00Z
+timestamp: 2026-12-04T00:00:00Z
 ---
 
 # GEAR Board Fields
@@ -18,7 +18,8 @@ prefix resolved there. Read procedure is in `jira-reads.md`.
 `getJiraIssueTypeMetaWithFields` / `getJiraProjectIssueTypesMetadata` against
 `flywheelio.atlassian.net`, project `GEAR`, issue types Story (10029) and Task (10020).
 Anything tagged *(inherited)* is a prior claim carried over from a skill file and not
-re-verified by that call.
+re-verified by that call. *(live 2026-12-04)* is the same createmeta call on Story and Task
+plus a create and read-back of a test ticket.
 
 ---
 
@@ -48,8 +49,8 @@ lives with the skill that creates tickets (`tools/jira/references/create-ticket.
 
 ## Custom fields *(live 2026-08-13)*
 
-Story (10029) and Task (10020) expose the **same 24 fields** on the create screen. The
-custom ones:
+Story (10029) and Task (10020) expose the **same 25 fields** on the create screen (24 on
+2026-08-13; Customer Tier was added later, *live 2026-12-04*). The custom ones:
 
 | Field | Key | Schema | Notes |
 | --- | --- | --- | --- |
@@ -63,7 +64,8 @@ custom ones:
 | Zendesk Ticket IDs | `customfield_11292` | textarea | |
 | Zendesk Ticket Count | `customfield_11293` | number | |
 | Vulnerability | `customfield_11296` | any | |
-| **Acceptance Criteria** | `customfield_11394` | **textarea (plain string)** | Exists on Story *and* Task |
+| **Acceptance Criteria** | `customfield_11394` | **textarea, stored as ADF** | Exists on Story *and* Task. Write an ADF doc, never a plain string (see Write shapes) |
+| Customer Tier | `customfield_12850` | option (single select) | `Platinum` (18350), `Gold` (18351), `Silver` (18352) *(live 2026-12-04)* |
 
 System fields on the same screen: `summary`, `description`, `assignee`, `attachment`,
 `duedate`, `fixVersions`, `issuelinks`, `issuerestriction`, `issuetype`, `labels`, `parent`,
@@ -76,7 +78,11 @@ System fields on the same screen: `summary`, `description`, `assignee`, `attachm
   2026-08-13)*. The older claim that "GEAR tickets have no dedicated AC field, AC lives
   inline in the description" is **wrong** — it described convention, not schema. Writing AC
   inline in the description still happens on plenty of existing tickets, so read both places;
-  but when you set AC programmatically, use `customfield_11394`.
+  but when you set AC programmatically, use `customfield_11394`. Its value is ADF, like
+  `description`: a plain string is rejected with "The field value is not valid Atlassian
+  Document Format (ADF) content." The split is by field type, not by project. FLYW's
+  textareas are ADF too, and on both projects select, multiselect, number, date, and label
+  fields take plain values.
 - **There is no Billable field on GEAR.** All 24 create-screen fields on Story and Task were
   enumerated; none is named "Billable" or anything close *(live 2026-08-13)*. Stop looking
   for a billable field id. Billable/non-billable is carried by **labels** (`Hourly`, `Fixed`,
@@ -194,10 +200,23 @@ something the metadata call verifies)*:
 additional_fields={
     "customfield_10108": [{"value": "UWash - NACC"}],   # Customer/s
     "customfield_10021": <sprint id>,                   # Sprint — plain int, not {"id": ...}
-    "customfield_11394": "AC text",                     # Acceptance Criteria (plain text)
+    "customfield_11394": {                              # Acceptance Criteria — ADF doc
+        "type": "doc", "version": 1,
+        "content": [{"type": "bulletList", "content": [
+            {"type": "listItem", "content": [{"type": "paragraph",
+                "content": [{"type": "text", "text": "First criterion"}]}]},
+            {"type": "listItem", "content": [{"type": "paragraph",
+                "content": [{"type": "text", "text": "Second criterion"}]}]}
+        ]}]
+    },
+    "customfield_12850": {"value": "Gold"},             # Customer Tier — single option
     "labels": ["Hourly", "SOW"]
 }
 ```
+
+`contentFormat` converts `description` only. It does not touch custom textareas, so
+Acceptance Criteria needs the ADF doc above. For one paragraph, the `content` list is
+`[{"type": "paragraph", "content": [{"type": "text", "text": "..."}]}]`.
 
 `labels` **replace** — they do not merge. Read the current list before setting.
 

@@ -76,6 +76,30 @@ Observations from real runs. Summarize this file at session start — don't just
 **Details:** 4dv-archive-import step 4 (dumb verification run) uploads, then calls `set_4dv_info`. A crash in between leaves an unstamped file, and REQ-18 turns that into an acquisition CONFLICT on rerun, so the design's "rerun converges" claim fails exactly in the crash window it was written for. Also: the design's `get_file_archive_ids -> dict[name, archive_id]` can't feed `SKIPPED` entries, which need a file id. When re-detailing a step that already landed, read the code at the pre-step merge commit (`git show <sha>:path`), not HEAD.
 **Action taken:** Recorded both as assumptions for reconcile; return type widened to `(file_id, archive_id)`.
 
+## 2026-11-05 | Priority: MED | Status: OPEN
+**Area:** detail mode, live verification steps written in an earlier outline
+**Summary:** Before copying a live check from design.md, trace whether the code path it relies on is still reachable after the filters later steps added.
+**Details:** v7-export-from-fw step 11's release gate said "re-run → two ALREADY_EXISTS blocks, which answers V-5". Step 8's `is_registration_needed` never sends a file that has a link-back, so a plain re-run produces no ALREADY_EXISTS at all; the check needs the link-backs deleted first. Also: a "print the payloads" dry-run requirement collided with the project's PHI-free-logs rule (names/paths/keys carry labels); counts-only was the resolution.
+**Action taken:** Session doc's gate step deletes `info.v7.<slug>` before the re-run; dry-run deviation recorded as an assumption.
+
+## 2026-11-09 | Priority: MED | Status: OPEN
+**Area:** detail mode, a pure "report" step that derives outcomes from a record
+**Summary:** Check each outcome table row against the derive function's parameters; a row the inputs can't express needs a parameter, and a parameter no field reads is dead.
+**Details:** 4dv-archive-import step 5: the job table and QC `reasons` named "an exception outside an archive", but `get_job_outcome(ledger, no_archive)` had no way to receive one, and `build_qc_payload` took a `run_config` no field used. Also: `ledger.get_files_for(archive_id)` returns the first copy's entries for a same-id DUPLICATE, and `all()` over zero archives makes an empty job a DUPLICATE. Step 4's merged code had changed `run_archive` to `(ctx, archive)` without the design's surface being updated; the session-log row is where that surfaced.
+**Action taken:** Added `job_error`, dropped `run_config`, a `_get_entries` helper and an empty-archives ERROR guard, all recorded as assumptions.
+
+## 2026-11-10 | Priority: MED | Status: OPEN
+**Area:** detail mode, entrypoint step that wires an earlier step's raising function
+**Summary:** When an earlier step's function raises without recording its own failure, the entrypoint step's catch is the only place the record gets written; say so, and decide what the record carries when partial state (a parsed id) exists.
+**Details:** 4dv-archive-import step 6: `executor.run_archive` raises with no `ArchiveRecord`, so `main.run`'s `except` must build one, and it must carry the manifest's `archive_id` or `report` cannot find the archive's `FAILED` entry. Also: a design that says "report from a `finally`" plus an exit code invites `return` in `finally` (ruff B012, swallows BaseException); `except Exception` then a plain call is the safe reading.
+**Action taken:** Both in the session doc's Approach/Gotchas; the `finally` deviation recorded as an assumption.
+
+## 2026-11-17 | Priority: LOW | Status: OPEN
+**Area:** change mode, plan file formatting
+**Summary:** The mdlint PostToolUse hook also lints `claude-work/` plans; plan-template.md written literally fails MD022/MD032/MD040/MD060.
+**Details:** simnibs_fw GEAR-31743. Needed blank lines after headings and around lists, `text` on bare fences, and `| --- |` table separators. Also a toolkit fact: `GearToolkitContext.__exit__` only writes `.metadata.json` on exit 0, and `Metadata.clean()` already sanitizes `.` in keys and NaN, so plans don't need guards for those.
+**Action taken:** Fixed the plan in place; template not edited.
+
 ## 2026-07-22 | Priority: LOW | Status: RESOLVED
 **Area:** tooling
 **Summary:** `.learnings/*.md` are dot-dir files; Glob `.learnings/*.md` returned nothing but the files existed.

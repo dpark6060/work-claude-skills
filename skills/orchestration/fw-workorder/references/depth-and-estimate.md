@@ -1,9 +1,9 @@
 ---
 type: Rubric
 title: Depth and Estimate Rubrics
-description: How fw-workorder decides how much machinery to throw at each repo's change, and how the logged time is derived from that depth tier.
+description: How fw-workorder decides how much machinery to throw at each repo's change, and where the logged time for that depth tier comes from.
 tags: [rubric, depth, estimate, clockify, pm]
-timestamp: 2026-08-12T00:00:00Z
+timestamp: 2026-12-03T00:00:00Z
 ---
 
 # Depth and Estimate Rubrics
@@ -51,31 +51,10 @@ no new branches of behavior — a field-path swap.
 
 # Estimate rubric
 
-Estimate what the work would have taken **a human with no AI assistance**, then halve it.
-Wall-clock time actually spent is irrelevant — a change that takes four minutes still logs
-the halved human estimate.
+The logged time comes from `Skill(work-estimate)`, the only place the rule is written down,
+with its tier table, its logging rules and a worked example. Its complexity tiers are the
+depth tiers above. Phase 7 gives it each repo's tier and the minutes its `pm` dispatch ran,
+which is the actual Claude working time the rule floors at.
 
-| Tier | Human hours (no AI) | Logged |
-|---|---|---|
-| trivial | ~1h per repo | **30 min** |
-| standard | ~3–4h per repo | 1.5–2h |
-| design | estimated per case | half the estimate |
-
-Rules:
-
-- **One entry per story**, under that story's own epic task. Two gears means two entries,
-  not one combined entry.
-- Round to the nearest 15 minutes.
-- No floor.
-- Cap at 8h per ticket without asking — a single ticket estimating above that is a sign the
-  work should have been split.
-- **No entry at all** for a repo that produced no MR, or whose `pm` dispatch returned
-  `BLOCKED`.
-
-The human estimate covers the whole job, not just typing: finding the code, making the
-change, adjusting tests, verifying locally, and writing the MR up.
-
-## Worked example
-
-The `pipeline_adcid` work order: ~1h of human work per repo → **two 30-minute entries**, one
-under the `redcap-processor` epic and one under the `loni-upload` epic. Total logged: 1h.
+A repo whose `pm` dispatch returned `BLOCKED`, or that produced no MR, did not land and gets
+no entry.

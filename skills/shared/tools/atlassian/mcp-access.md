@@ -3,7 +3,7 @@ type: Reference
 title: Atlassian MCP Access
 description: How to reach Jira and Confluence through the Atlassian MCP — resolving the unstable tool namespace, cloudId, accountId, and the ADF rules for writes.
 tags: [atlassian, jira, confluence, mcp, connector]
-timestamp: 2026-08-17T00:00:00Z
+timestamp: 2026-12-04T00:00:00Z
 ---
 
 # Atlassian MCP Access
@@ -26,9 +26,10 @@ on the session. There is no REST fallback.
 
 **The namespace is not stable. Never hardcode it, never assume it.** Every rename, with
 dates and the calls confirmed live at each switch, is in `mcp-name-history.md`. Live as of
-2026-11-04: `mcp__plugin_atlassian_atlassian__*` (the Atlassian plugin). None of the
-claude.ai spellings resolved that day. The previous one, `mcp__claude_ai_Atlassian_MCP__*`,
-was confirmed live on 2026-11-02, so either may be live in a given session.
+2026-12-04: `mcp__claude_ai_Atlassian_MCP__*` (the claude.ai connector). That day the
+plugin spelling, `mcp__plugin_atlassian_atlassian__*` (live 2026-11-04), had only its
+`authenticate` tools. The two have traded places before, so either may be live in a given
+session.
 
 Resolve it with one `ToolSearch` call and use whatever returns a schema:
 
@@ -96,7 +97,7 @@ Existing docs use both; neither is wrong, so don't "fix" one to the other. The h
 ## Tool inventory
 
 The current call names, and what each old name became, are in `mcp-name-history.md`'s top
-entry. Short version for the plugin server:
+entry. Short version (the connector and the plugin expose the same set):
 
 Primary tools: `getJiraIssue`, `searchJiraIssuesUsingJql`, `listJiraIssueComments`,
 `addOrEditJiraIssueComment`, `createJiraIssue`, `editJiraIssue`, `transitionJiraIssue`,

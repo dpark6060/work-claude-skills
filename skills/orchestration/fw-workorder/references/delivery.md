@@ -107,8 +107,9 @@ Per story, in order:
    `contentFormat: "markdown"` and tables/bullets/code spans render; write real newlines,
    never `\n` escapes. ADF rules: `~/.claude/skills/shared/tools/atlassian/mcp-access.md`.
 2. **`Skill(clockify)`** in **unattended** mode — one entry, under that story's own epic
-   task, using the tier-derived estimate from
-   [depth-and-estimate.md](depth-and-estimate.md#estimate-rubric). Unattended skips
+   task, sized with `Skill(work-estimate)` from the story's depth tier and the minutes its
+   `pm` dispatch ran
+   ([depth-and-estimate.md](depth-and-estimate.md#estimate-rubric)). Unattended skips
    clockify's confirmation table; that is a deliberate, user-approved override.
 
 If clockify reports no task for the epic, the epic is probably missing its `SOW`/`Hourly`

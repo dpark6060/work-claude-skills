@@ -26,7 +26,7 @@ Collect the following before drafting anything. If the user has not provided a v
 | Labels | Yes | Always include `"Hourly"` + the client name as a label (see label normalization note below) |
 | Epic / parent | If given | User — accept as a ticket key (e.g. `GEAR-7595`) |
 | Sprint | Auto | Query the active sprint (see Phase 2) |
-| Acceptance Criteria | If given | Real field on GEAR — `customfield_11394` (textarea). Pass an ADF doc, not a string; shape in `gear-board-fields.md` |
+| Acceptance Criteria | If given | Real field on GEAR — `customfield_11394` (textarea). Stored as ADF; pass a markdown string or an ADF doc, shapes in `gear-board-fields.md` |
 
 Field ids, option ids, issue-type ids, and priority ids:
 `~/.claude/skills/shared/tools/atlassian/gear-board-fields.md`. Do not restate them here.

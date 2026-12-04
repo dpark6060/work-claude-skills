@@ -19,7 +19,7 @@ prefix resolved there. Read procedure is in `jira-reads.md`.
 `flywheelio.atlassian.net`, project `GEAR`, issue types Story (10029) and Task (10020).
 Anything tagged *(inherited)* is a prior claim carried over from a skill file and not
 re-verified by that call. *(live 2026-12-04)* is the same createmeta call on Story and Task
-plus a create and read-back of a test ticket.
+plus creates, an edit, and read-backs on test tickets GEAR-66216 and GEAR-66217.
 
 ---
 
@@ -64,7 +64,7 @@ Story (10029) and Task (10020) expose the **same 25 fields** on the create scree
 | Zendesk Ticket IDs | `customfield_11292` | textarea | |
 | Zendesk Ticket Count | `customfield_11293` | number | |
 | Vulnerability | `customfield_11296` | any | |
-| **Acceptance Criteria** | `customfield_11394` | **textarea, stored as ADF** | Exists on Story *and* Task. Write an ADF doc, never a plain string (see Write shapes) |
+| **Acceptance Criteria** | `customfield_11394` | **textarea, stored as ADF** | Exists on Story *and* Task. Takes a markdown string or an ADF doc (see Write shapes) |
 | Customer Tier | `customfield_12850` | option (single select) | `Platinum` (18350), `Gold` (18351), `Silver` (18352) *(live 2026-12-04)* |
 
 System fields on the same screen: `summary`, `description`, `assignee`, `attachment`,
@@ -78,9 +78,13 @@ System fields on the same screen: `summary`, `description`, `assignee`, `attachm
   2026-08-13)*. The older claim that "GEAR tickets have no dedicated AC field, AC lives
   inline in the description" is **wrong** — it described convention, not schema. Writing AC
   inline in the description still happens on plenty of existing tickets, so read both places;
-  but when you set AC programmatically, use `customfield_11394`. Its value is ADF, like
-  `description`: a plain string is rejected with "The field value is not valid Atlassian
-  Document Format (ADF) content." The split is by field type, not by project. FLYW's
+  but when you set AC programmatically, use `customfield_11394`. Jira stores it as ADF, like
+  `description`. Through the MCP, `createJiraIssue` `additional_fields` and `editJiraIssue`
+  `fields` both accept a markdown string and convert it (a markdown bullet list became an
+  ADF bulletList), and both accept a ready ADF doc *(live 2026-12-04, GEAR-66216 and
+  GEAR-66217)*. An earlier session saw a plain string rejected with "The field value is not
+  valid Atlassian Document Format (ADF) content." That no longer reproduces through the MCP;
+  if you see it, pass the ADF doc. The ADF split is by field type, not by project. FLYW's
   textareas are ADF too, and on both projects select, multiselect, number, date, and label
   fields take plain values.
 - **There is no Billable field on GEAR.** All 24 create-screen fields on Story and Task were
@@ -214,8 +218,10 @@ additional_fields={
 }
 ```
 
-`contentFormat` converts `description` only. It does not touch custom textareas, so
-Acceptance Criteria needs the ADF doc above. For one paragraph, the `content` list is
+Acceptance Criteria also takes a markdown string, written with real newlines like
+`description`; the MCP converts it to ADF on create and edit *(live 2026-12-04)*. The ADF
+doc above is the fallback when a call returns the not-valid-ADF error, or when you need
+exact structure. For one paragraph, its `content` list is
 `[{"type": "paragraph", "content": [{"type": "text", "text": "..."}]}]`.
 
 `labels` **replace** — they do not merge. Read the current list before setting.

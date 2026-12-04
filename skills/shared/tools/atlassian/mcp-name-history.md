@@ -3,7 +3,7 @@ type: Reference
 title: Atlassian MCP Name History
 description: Dated log of every Atlassian MCP tool-prefix and tool-name change, with the calls confirmed live at each switch.
 tags: [atlassian, jira, mcp, connector, naming]
-timestamp: 2026-11-04T00:00:00Z
+timestamp: 2026-12-04T00:00:00Z
 ---
 
 # Atlassian MCP Name History
@@ -25,6 +25,27 @@ old spellings in agent allowlists, wrappers, and skill docs.
   returns a schema is live.
 - After adding an entry, update the prefix list in `agents/jira.md`, `agents/pm.md`, and
   the namespace table in the jira skill's `SKILL.md`.
+
+---
+
+## 2026-12-04: `mcp__claude_ai_Atlassian_MCP__`
+
+The claude.ai connector is live again. A ToolSearch over every spelling resolved only
+`mcp__claude_ai_Atlassian_MCP__getJiraIssue`. `mcp__plugin_atlassian_atlassian__` was
+registered but exposed only `authenticate` and `complete_authentication`. Tool names and
+the three layers are the same as in the 2026-11-04 entry.
+
+Confirmed live (called, returned data):
+
+| Call | Notes |
+| --- | --- |
+| `getJiraIssue` | `expand: "versionedRepresentations"` returns a custom textarea as its stored ADF; the default read converts it to markdown |
+| `discover` | Has no delete-issue operation. Close a test ticket with a transition instead |
+| `executeRead` + `getJiraIssueTypeMetaWithFields` | `responseFields` such as `fields.fieldId` trim the field list |
+| `executeRead` + `listJiraIssueTransitions` | |
+| `createJiraIssue` | Created GEAR-66216 and GEAR-66217. `additional_fields` converts a markdown string for a textarea custom field to ADF |
+| `editJiraIssue` | `fields` on GEAR-66216; converts a markdown string for a textarea custom field to ADF |
+| `transitionJiraIssue` | `transitionId: "91"` (WON'T DO) on GEAR-66216 and GEAR-66217 |
 
 ---
 

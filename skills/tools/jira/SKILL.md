@@ -137,8 +137,9 @@ before setting any field; do not work from memory of the ids.
 
 Three things that used to be wrong here and are now settled:
 Acceptance Criteria **is** a real field — `customfield_11394`, textarea, on Story and Task
-(live createmeta, 2026-08-13). It stores **ADF**: pass an ADF doc, never a plain string, and
-`contentFormat` won't convert it (live 2026-12-04; shape in `gear-board-fields.md`). There is **no Billable field** on GEAR; billable-ness rides on
+(live createmeta, 2026-08-13). Jira stores it as **ADF**; the MCP converts a markdown string
+to ADF on create and edit, and an ADF doc works too (live 2026-12-04; shapes in
+`gear-board-fields.md`). There is **no Billable field** on GEAR; billable-ness rides on
 the `Hourly`/`Fixed`/`SOW` labels. Sprint takes a **plain int**, not `{"id": ...}` — the dict
 form 400s (live 2026-08-14).
 
